@@ -226,8 +226,8 @@ test-env-stop:
 	docker compose --project-name gravity-test-env down -v
 
 install-deps:
-	sudo apt-get update
-	sudo apt-get install -y nmap libpcap-dev tshark
+	sudo apt-get -o Acquire::Retries=3 update
+	sudo apt-get -o Acquire::Retries=3 install -y nmap libpcap-dev tshark
 	sudo sysctl -w net.ipv4.ping_group_range="0 2147483647"
 	$(MAKE) internal/resources/macoui internal/resources/blocky internal/resources/tftp
 
@@ -302,4 +302,4 @@ bench: internal/resources/macoui internal/resources/blocky internal/resources/tf
 		-o ${PWD}/coverage.html
 
 test-convert:
-	go tool github.com/jstemmer/go-junit-report/v2 -parser gojson -in ${TEST_OUTPUT} -out ${PWD}/junit.xml
+	[ ! -f "${TEST_OUTPUT}" ] || go tool github.com/jstemmer/go-junit-report/v2 -parser gojson -in ${TEST_OUTPUT} -out ${PWD}/junit.xml

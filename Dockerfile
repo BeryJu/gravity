@@ -21,8 +21,8 @@ FROM --platform=${BUILDPLATFORM} docker.io/library/ubuntu:26.04 AS downloader
 WORKDIR /workspace
 COPY Makefile .
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends make curl ca-certificates tshark && \
+RUN apt-get -o Acquire::Retries=3 update && \
+    apt-get -o Acquire::Retries=3 install -y --no-install-recommends make curl ca-certificates tshark && \
     make internal/resources/macoui internal/resources/blocky internal/resources/tftp
 
 # Stage 3: Build
