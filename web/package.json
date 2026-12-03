@@ -43,7 +43,7 @@
         "oxfmt": "^0.80.0",
         "oxlint": "^1.95.0",
         "rapidoc": "^15.0.0",
-        "rollup": "^4.68.9",
+        "rollup": "^4.69.0",
         "rollup-plugin-copy": "^3.5.0",
         "rollup-plugin-cssimport": "^1.0.3",
         "rollup-plugin-esbuild": "^6.2.1",
