@@ -52,7 +52,7 @@ require (
 	go.etcd.io/etcd/etcdutl/v3 v3.7.4
 	go.etcd.io/etcd/server/v3 v3.7.4
 	go.uber.org/zap v1.28.0
-	golang.org/x/crypto v0.59.0
+	golang.org/x/crypto v0.60.0
 	golang.org/x/exp v0.0.0-20260529124908-c761662dc8c9
 	golang.org/x/net v0.63.0
 	golang.org/x/oauth2 v0.38.0
