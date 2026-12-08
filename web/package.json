@@ -22,7 +22,7 @@
         "@goauthentik/oxlint-config": "^1.0.1",
         "@patternfly/patternfly": "^4.224.2",
         "@rollup/plugin-commonjs": "^29.1.0",
-        "@rollup/plugin-json": "^6.1.0",
+        "@rollup/plugin-json": "^6.2.0",
         "@rollup/plugin-node-resolve": "^16.0.3",
         "@rollup/plugin-typescript": "^12.3.1",
         "@types/codemirror": "5.60.18",
