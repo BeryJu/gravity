@@ -29,7 +29,7 @@ require (
 	github.com/k8s-gateway/k8s_gateway v1.12.0
 	github.com/miekg/dns v1.1.74
 	github.com/minio/minio-go/v7 v7.4.1
-	github.com/moby/moby/api v1.57.0
+	github.com/moby/moby/api v1.57.1
 	github.com/netdata/go.d.plugin v0.58.1
 	github.com/pin/tftp/v3 v3.2.0
 	github.com/pkg/errors v0.9.1
