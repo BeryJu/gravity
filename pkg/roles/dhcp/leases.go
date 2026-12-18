@@ -268,7 +268,7 @@ func (l *Lease) afterPut(ctx context.Context, expiry int64, opts ...clientv3.OpO
 			"hostname":   l.Hostname,
 			"address":    l.Address,
 			"identifier": l.Identifier,
-			"fqdn":       utils.EnsureTrailingPeriod(strings.Join([]string{l.Hostname, zone}, ".")),
+			"fqdn":       utils.HostnameFQDN(l.Hostname, zone),
 			"expiry":     expiry,
 		},
 	)
@@ -323,8 +323,7 @@ func (l *Lease) createReply(req *Request4) *dhcpv4.DHCPv4 {
 	if l.Hostname != "" {
 		hostname := l.Hostname
 		if l.scope.DNS != nil && l.scope.DNS.AddZoneInHostname {
-			fqdn := strings.Join([]string{l.Hostname, l.scope.DNS.Zone}, ".")
-			hostname = fqdn
+			hostname = utils.HostnameFQDN(l.Hostname, l.scope.DNS.Zone)
 		}
 		rep.UpdateOption(dhcpv4.OptHostName(strings.TrimSuffix(hostname, ".")))
 	}
