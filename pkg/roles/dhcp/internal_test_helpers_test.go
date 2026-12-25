@@ -18,9 +18,10 @@ func (dhcpTestMigrator) Run(context.Context) (*storage.Client, error) {
 }
 
 type dhcpTestInstance struct {
-	ctx context.Context
-	log *zap.Logger
-	kv  *storage.Client
+	ctx    context.Context
+	log    *zap.Logger
+	kv     *storage.Client
+	events []*roles.Event
 }
 
 func newDHCPTestInstance(ctx context.Context) *dhcpTestInstance {
@@ -39,7 +40,9 @@ func (i *dhcpTestInstance) Log() *zap.Logger {
 	return i.log
 }
 
-func (i *dhcpTestInstance) DispatchEvent(string, *roles.Event) {}
+func (i *dhcpTestInstance) DispatchEvent(_ string, ev *roles.Event) {
+	i.events = append(i.events, ev)
+}
 
 func (i *dhcpTestInstance) AddEventListener(string, roles.EventHandler) {}
 
@@ -54,4 +57,3 @@ func (i *dhcpTestInstance) ExecuteHook(roles.HookOptions, ...interface{}) interf
 func (i *dhcpTestInstance) Migrator() roles.RoleMigrator {
 	return dhcpTestMigrator{}
 }
-
