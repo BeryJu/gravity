@@ -41,7 +41,7 @@
         "ip-num": "^1.6.2",
         "lit": "^3.3.3",
         "oxfmt": "^0.83.0",
-        "oxlint": "^1.98.0",
+        "oxlint": "^1.99.0",
         "rapidoc": "^15.2.0",
         "rollup": "^5.1.0",
         "rollup-plugin-copy": "^3.5.0",
