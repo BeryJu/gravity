@@ -26,6 +26,7 @@ type Watcher[T any] struct {
 	withPrefix       bool
 	afterInitialLoad func()
 	beforeUpdate     func(entry T, direction mvccpb.Event_EventType)
+	onDelete         func(entry T, kv *mvccpb.KeyValue) (T, bool)
 
 	keyFunc func(string) string
 
@@ -133,6 +134,12 @@ func (w *Watcher[T]) handleEvent(t mvccpb.Event_EventType, kv *mvccpb.KeyValue) 
 		w.log.Debug("removed entry", zap.String("key", key))
 		w.mutex.Lock()
 		defer w.mutex.Unlock()
+		if w.onDelete != nil {
+			if e, ok := w.onDelete(w.entries[key], kv); ok {
+				w.entries[key] = e
+				return true
+			}
+		}
 		delete(w.entries, key)
 	case mvccpb.PUT:
 		e, err := w.constructor(kv)

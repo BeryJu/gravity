@@ -37,8 +37,7 @@ type Record struct {
 	SOAExpire  uint32 `json:"soaExpire,omitempty"`
 }
 
-func (z *Zone) recordFromKV(kv *mvccpb.KeyValue) (*Record, error) {
-	fullRecordKey := string(kv.Key)
+func (z *Zone) recordFromKey(fullRecordKey string) *Record {
 	// Relative key compared to zone, format of
 	// host/A[/...]
 	relKey := strings.TrimPrefix(fullRecordKey, z.inst.KV().Key(z.etcdKey).Prefix(true).String())
@@ -53,6 +52,11 @@ func (z *Zone) recordFromKV(kv *mvccpb.KeyValue) (*Record, error) {
 		rec.uid = parts[2]
 	}
 	rec.recordKey = strings.TrimSuffix(fullRecordKey, "/"+rec.uid)
+	return rec
+}
+
+func (z *Zone) recordFromKV(kv *mvccpb.KeyValue) (*Record, error) {
+	rec := z.recordFromKey(string(kv.Key))
 	err := json.Unmarshal(kv.Value, &rec)
 	if err != nil {
 		return rec, err

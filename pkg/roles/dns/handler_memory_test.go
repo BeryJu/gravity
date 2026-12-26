@@ -1,7 +1,9 @@
 package dns_test
 
 import (
+	"slices"
 	"testing"
+	"time"
 
 	"beryju.io/gravity/pkg/instance"
 	"beryju.io/gravity/pkg/roles/dns"
@@ -346,4 +348,93 @@ func TestRoleDNS_Memory_MixedCase_Reverse(t *testing.T) {
 			Qclass: d.ClassINET,
 		},
 	}, "bar.test.	0	IN	A	10.1.2.3")
+}
+
+func TestRoleDNS_Memory_MultipleRecords(t *testing.T) {
+	tests.Setup(t)
+	rootInst := instance.New()
+	ctx := tests.Context()
+	inst := rootInst.ForRole("dns", ctx)
+	tests.PanicIfError(inst.KV().Put(
+		ctx,
+		inst.KV().Key(
+			types.KeyRole,
+			types.KeyZones,
+			"test.",
+		).String(),
+		tests.MustJSON(dns.Zone{
+			HandlerConfigs: []map[string]interface{}{
+				{
+					"type": "memory",
+				},
+			},
+		}),
+	))
+	recordKey := func(uid string) string {
+		return inst.KV().Key(
+			types.KeyRole,
+			types.KeyZones,
+			"test.",
+			"foo",
+			types.DNSRecordTypeAAAA,
+			uid,
+		).String()
+	}
+	putRecord := func(uid string, data string) {
+		tests.PanicIfError(inst.KV().Put(ctx, recordKey(uid), tests.MustJSON(dns.Record{
+			Data: data,
+		})))
+	}
+	putRecord("a", "2001:db8::1")
+	putRecord("b", "2001:db8::2")
+
+	role := dns.New(inst)
+	assert.NotNil(t, role)
+	assert.Nil(t, role.Start(ctx, RoleConfig()))
+	defer role.Stop()
+
+	answers := func() []string {
+		fw := NewNullDNSWriter()
+		role.Handler(fw, &d.Msg{
+			Question: []d.Question{
+				{
+					Name:   "foo.test.",
+					Qtype:  d.TypeAAAA,
+					Qclass: d.ClassINET,
+				},
+			},
+		})
+		data := []string{}
+		for _, a := range fw.Msg().Answer {
+			data = append(data, a.(*d.AAAA).AAAA.String())
+		}
+		slices.Sort(data)
+		return data
+	}
+	assertAnswers := func(expected ...string) {
+		t.Helper()
+		assert.Eventually(t, func() bool {
+			return slices.Equal(expected, answers())
+		}, 5*time.Second, 10*time.Millisecond, "expected %v", expected)
+	}
+
+	// Records loaded when the zone is initialised
+	assert.Equal(t, []string{"2001:db8::1", "2001:db8::2"}, answers())
+
+	// Records added, updated and removed while the zone is being watched. The watch is started in the
+	// background, so repeat the first write until it is picked up
+	assert.Eventually(t, func() bool {
+		putRecord("c", "2001:db8::3")
+		return slices.Equal([]string{"2001:db8::1", "2001:db8::2", "2001:db8::3"}, answers())
+	}, 5*time.Second, 10*time.Millisecond)
+
+	putRecord("b", "2001:db8::4")
+	assertAnswers("2001:db8::1", "2001:db8::3", "2001:db8::4")
+
+	tests.PanicIfError(inst.KV().Delete(ctx, recordKey("a")))
+	assertAnswers("2001:db8::3", "2001:db8::4")
+
+	tests.PanicIfError(inst.KV().Delete(ctx, recordKey("b")))
+	tests.PanicIfError(inst.KV().Delete(ctx, recordKey("c")))
+	assertAnswers()
 }
