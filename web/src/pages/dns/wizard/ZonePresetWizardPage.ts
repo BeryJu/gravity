@@ -62,6 +62,25 @@ export class ZonePresetWizardPage extends WizardPage {
             },
         },
         {
+            components: ["gravity-dns-wizard-forward", "gravity-dns-wizard-cache"],
+            name: "Forwarder (Blocky, phishing and malware)",
+            description:
+                "Forward requests through Blocky, blocking the phishing and malware domains listed by NetAPI in the last 48 hours.",
+            callback: (host: Wizard) => {
+                host.state["handlerConfigs"] = [
+                    {
+                        type: "forward_blocky",
+                        blocklists: [
+                            "https://netapi.com/api2/netapi-compromised-domains-short.txt",
+                        ],
+                    },
+                    {
+                        type: "forward_ip",
+                    },
+                ];
+            },
+        },
+        {
             components: ["gravity-dns-wizard-import"],
             name: "Import",
             description: "Import DNS records from various different formats.",

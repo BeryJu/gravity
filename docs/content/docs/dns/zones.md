@@ -106,6 +106,8 @@ Forward queries to another DNS server via Blocky for advert/privacy blocking.
 
   These default lists are downloaded at compile time and embedded into Gravity in order to speed up the startup of Blocky.
 
+  Setting `blocklists` replaces the default lists. The zone wizard has a preset for this, *Forwarder (Blocky, phishing and malware)*, which loads the [NetAPI list of compromised domains](https://netapi.com/compromised-urls/) instead of the advert lists.
+
 ##### Example
 
 {{< tabpane text=true >}}
