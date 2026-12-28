@@ -98,7 +98,7 @@ Forward queries to another DNS server via Blocky for advert/privacy blocking.
   By default, these blocklists are loaded:
 
   - https://adaway.org/hosts.txt
-  - https://dbl.oisd.nl/
+  - https://big.oisd.nl/domainswild
   - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
   - https://v.firebog.net/hosts/AdguardDNS.txt
   - https://v.firebog.net/hosts/Easylist.txt
