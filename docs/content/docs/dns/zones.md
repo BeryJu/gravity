@@ -98,13 +98,15 @@ Forward queries to another DNS server via Blocky for advert/privacy blocking.
   By default, these blocklists are loaded:
 
   - https://adaway.org/hosts.txt
-  - https://dbl.oisd.nl/
+  - https://big.oisd.nl/domainswild
   - https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts
   - https://v.firebog.net/hosts/AdguardDNS.txt
   - https://v.firebog.net/hosts/Easylist.txt
   - https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt
 
   These default lists are downloaded at compile time and embedded into Gravity in order to speed up the startup of Blocky.
+
+  Setting `blocklists` replaces the default lists. The zone wizard has a preset for this, *Forwarder (Blocky, phishing and malware)*, which loads the [NetAPI list of compromised domains](https://netapi.com/compromised-urls/) instead of the advert lists.
 
 ##### Example
 
