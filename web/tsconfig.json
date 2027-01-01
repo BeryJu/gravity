@@ -8,6 +8,7 @@
         "sourceMap": true,
         "target": "esnext",
         "module": "esnext",
+        "moduleResolution": "bundler",
         "lib": [
             "ES5",
             "ES2015",
