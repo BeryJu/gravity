@@ -3,6 +3,7 @@ package dns
 import (
 	"context"
 	"encoding/json"
+	"maps"
 	"net"
 	"net/netip"
 	"strings"
@@ -12,7 +13,6 @@ import (
 	"beryju.io/gravity/pkg/roles/dns/types"
 	"beryju.io/gravity/pkg/roles/dns/utils"
 	tsdbTypes "beryju.io/gravity/pkg/roles/tsdb/types"
-	"beryju.io/gravity/pkg/storage"
 	"beryju.io/gravity/pkg/storage/watcher"
 	"github.com/getsentry/sentry-go"
 	"github.com/miekg/dns"
@@ -204,10 +204,9 @@ func (z *Zone) Init(ctx context.Context) {
 			if err != nil {
 				return nil, err
 			}
-			uidMap, ok := z.records.GetPrefix(rr.recordKey)
-			if !ok {
-				uidMap = make(map[string]*Record)
-			}
+			// Copy the existing map as it might be in use by a handler
+			uidMap := make(map[string]*Record)
+			maps.Copy(uidMap, z.records.Get(rr.recordKey))
 			uidMap[rr.uid] = rr
 			return uidMap, nil
 		},
@@ -215,9 +214,14 @@ func (z *Zone) Init(ctx context.Context) {
 		z.inst.KV().Key(z.etcdKey).Prefix(true),
 		watcher.WithPrefix[map[string]*Record](),
 		watcher.WithKeyFunc[map[string]*Record](func(key string) string {
-			// Trim last element from string as that's the UID, which we save in a map
+			// Trim the UID from the key, which we save in a map
 			// and not as part of the outside cache key
-			return storage.KeyFromString(key).Up().String()
+			return z.recordFromKey(key).recordKey
+		}),
+		watcher.WithDelete(func(entry map[string]*Record, kv *mvccpb.KeyValue) (map[string]*Record, bool) {
+			uidMap := maps.Clone(entry)
+			delete(uidMap, z.recordFromKey(string(kv.Key)).uid)
+			return uidMap, len(uidMap) > 0
 		}),
 		watcher.WithBeforeUpdate[map[string]*Record](func(entry map[string]*Record, direction mvccpb.Event_EventType) {
 			// Update metrics
