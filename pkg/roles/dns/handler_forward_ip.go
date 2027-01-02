@@ -1,6 +1,7 @@
 package dns
 
 import (
+	"math"
 	"math/rand"
 	"strconv"
 	"strings"
@@ -61,6 +62,10 @@ func NewIPForwarderHandler(z *Zone, config map[string]interface{}) *IPForwarderH
 	switch v := config["cache_ttl"].(type) {
 	case int:
 		cacheTTL = v
+	case float64:
+		if v == math.Trunc(v) && v >= math.MinInt && v < -float64(math.MinInt) {
+			cacheTTL = int(v)
+		}
 	case string:
 		rawTtl := config["cache_ttl"].(string)
 		_cacheTtl, err := strconv.Atoi(rawTtl)
